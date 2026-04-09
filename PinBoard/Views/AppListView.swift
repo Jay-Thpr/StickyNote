@@ -88,6 +88,16 @@ struct AppListView: View {
         .onAppear { refreshApps() }
         // Re-query running apps whenever the pinned-set changes so pin icons update.
         .onReceive(stateManager.$pinnedApps) { _ in refreshApps() }
+        .onReceive(
+            NSWorkspace.shared.notificationCenter.publisher(
+                for: NSWorkspace.didLaunchApplicationNotification
+            )
+        ) { _ in refreshApps() }
+        .onReceive(
+            NSWorkspace.shared.notificationCenter.publisher(
+                for: NSWorkspace.didTerminateApplicationNotification
+            )
+        ) { _ in refreshApps() }
     }
 
     private func refreshApps() {
