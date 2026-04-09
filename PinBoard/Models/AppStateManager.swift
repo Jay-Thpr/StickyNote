@@ -38,6 +38,7 @@ class AppStateManager: ObservableObject {
         let pinned = PinnedApp(
             bundleID: bundleID,
             name: app.localizedName ?? bundleID,
+            bundlePath: app.bundleURL?.path,
             positionX: posX,
             positionY: posY
         )

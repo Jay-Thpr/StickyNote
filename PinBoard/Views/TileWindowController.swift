@@ -41,9 +41,13 @@ class TileWindowController: NSWindowController, NSWindowDelegate {
     ) {
         self.pinnedApp    = pinnedApp
         self.stateManager = stateManager
+        let icon: NSImage? = runningApp?.icon ?? {
+            guard let path = pinnedApp.bundlePath else { return nil }
+            return NSWorkspace.shared.icon(forFile: path)
+        }()
         self.tileState    = TileState(
             isRunning: runningApp != nil,
-            appIcon:   runningApp?.icon
+            appIcon:   icon
         )
 
         // ── Build the NSPanel ──────────────────────────────────────────────
@@ -108,6 +112,8 @@ class TileWindowController: NSWindowController, NSWindowDelegate {
             self.tileState.isRunning = isRunning
             if let app = runningApp {
                 self.tileState.appIcon = app.icon
+            } else if self.tileState.appIcon == nil, let path = self.pinnedApp.bundlePath {
+                self.tileState.appIcon = NSWorkspace.shared.icon(forFile: path)
             }
         }
     }
