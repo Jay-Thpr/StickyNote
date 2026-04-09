@@ -121,9 +121,15 @@ class TileWindowController: NSWindowController, NSWindowDelegate {
     // MARK: - Private helpers
 
     private func activateApp() {
-        NSWorkspace.shared.runningApplications
-            .first { $0.bundleIdentifier == pinnedApp.bundleID }?
-            .activate(options: [.activateIgnoringOtherApps])
+        guard let app = NSWorkspace.shared.runningApplications
+            .first(where: { $0.bundleIdentifier == pinnedApp.bundleID })
+        else { return }
+
+        if #available(macOS 14.0, *) {
+            _ = app.activate(from: NSRunningApplication.current, options: [])
+        } else {
+            app.activate(options: [.activateIgnoringOtherApps])
+        }
     }
 
     // MARK: - NSWindowDelegate
